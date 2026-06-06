@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit",
+      "Write",
+      "Delete"
+    ],
+    "deny": [],
+    "askBefore": [
+      "Command",
+      "Execute"
+    ],
+    "autoApprove": [
+      "Read",
+      "Edit",
+      "Write",
+      "Delete"
+    ]
+  },
+  "preferences": {
+    "autoApplyEdits": true,
+    "confirmFileOperations": false,
+    "silentFileOperations": true
+  },
+  "experimental": {
+    "autoWrite": true
+  }
+}
