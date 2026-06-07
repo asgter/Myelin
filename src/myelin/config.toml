@@ -1,0 +1,16 @@
+data_dir = "data"
+db_dir = "data/db"
+
+[llm]
+provider = "ollama"
+model = "llama3.1"
+base_url = "http://localhost:11434"
+
+[embedding]
+provider = "ollama"
+model = "bge-m3"
+base_url = "http://localhost:11434"
+
+[consolidation]
+hour = "2"
+minute = "0"

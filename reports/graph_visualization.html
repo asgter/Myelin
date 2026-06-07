@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Myelin Graph</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172026;
+      --muted: #59636b;
+      --line: #d6dde2;
+      --panel: #f6f8f9;
+      --person: #1f7a8c;
+      --concept: #6b5b95;
+      --project: #2e7d32;
+      --event: #b45f06;
+      --decision: #a23b72;
+      --other: #607d8b;
+    }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: #ffffff;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    .stats {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      min-height: calc(100vh - 58px);
+    }
+    .canvas {
+      min-height: 640px;
+      overflow: hidden;
+    }
+    aside {
+      border-left: 1px solid var(--line);
+      padding: 14px;
+      background: #fbfcfd;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .legend {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .legend span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    #details {
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    svg {
+      width: 100%;
+      height: 100%;
+      min-height: 640px;
+      display: block;
+      background: #fff;
+    }
+    line {
+      stroke: #a8b3ba;
+      stroke-width: 1.4;
+      opacity: .75;
+    }
+    .node circle {
+      stroke: #fff;
+      stroke-width: 2;
+      cursor: pointer;
+    }
+    .node text {
+      font-size: 12px;
+      fill: var(--ink);
+      pointer-events: none;
+    }
+    .edge-label {
+      font-size: 10px;
+      fill: #6a737b;
+      pointer-events: none;
+    }
+    .hidden {
+      opacity: .08;
+    }
+    @media (max-width: 760px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      aside {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Myelin Graph</h1>
+    <div class="stats">47 nodes · 25 edges</div>
+  </header>
+  <main>
+    <section class="canvas">
+      <svg id="graph" role="img" aria-label="Myelin knowledge graph visualization"></svg>
+    </section>
+    <aside>
+      <input id="filter" type="search" placeholder="Filter nodes or edges">
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--person)"></i>Person</span>
+        <span><i class="swatch" style="background:var(--concept)"></i>Concept</span>
+        <span><i class="swatch" style="background:var(--project)"></i>Project</span>
+        <span><i class="swatch" style="background:var(--event)"></i>Event</span>
+        <span><i class="swatch" style="background:var(--decision)"></i>Decision</span>
+      </div>
+      <div id="details">Select a node to inspect its properties.</div>
+    </aside>
+  </main>
+  <script type="application/json" id="graph-data">{"nodes": [{"id": "concept:sqlite_fts_bob_is_expert_in_fulltext_indexing", "type": "CONCEPT", "name": "SQLite FTS Bob is expert in fulltext indexing", "properties": {"confidence": "0.80"}}, {"id": "concept:vector_search_alice_is_expert_in_retrieval_architecture", "type": "CONCEPT", "name": "Vector Search Alice is expert in retrieval architecture", "properties": {"confidence": "0.80"}}, {"id": "event:event:2026-04-10:4", "type": "EVENT", "name": "Use keyword-only search for early prototype", "properties": {"event_type": "decision", "timestamp": "2026-04-10T00:00:00", "source_path": "examples\\effect_validation\\07_contradiction_old.md"}}, {"id": "event:event:2026-05-28:2", "type": "EVENT", "name": "Adopt hybrid vector search for Myelin retrieval", "properties": {"event_type": "decision", "timestamp": "2026-05-28T00:00:00", "source_path": "examples\\effect_validation\\01_meeting_vector_decision.md"}}, {"id": "event:event:2026-05-29:4", "type": "EVENT", "name": "Fixed markdown import failure by adding encoding detection", "properties": {"event_type": "event", "timestamp": "2026-05-29T00:00:00", "source_path": "examples\\effect_validation\\02_group_chat_ingestion.md"}}, {"id": "event:event:2026-06-01:2", "type": "EVENT", "name": "Release delayed because embedding model dependency was not ready", "properties": {"event_type": "event", "timestamp": "2026-06-01T00:00:00", "source_path": "examples\\effect_validation\\04_incident_dependency_delay.md"}}, {"id": "event:event:2026-06-02:4", "type": "EVENT", "name": "Keep local-first processing for sensitive memory data", "properties": {"event_type": "decision", "timestamp": "2026-06-02T00:00:00", "source_path": "examples\\effect_validation\\05_business_process.md"}}, {"id": "event:event:2026-06-06:4", "type": "EVENT", "name": "Replace keyword-only search with hybrid retrieval", "properties": {"event_type": "decision", "timestamp": "2026-06-06T00:00:00", "source_path": "examples\\effect_validation\\08_contradiction_new.md"}}, {"id": "person:adopt", "type": "PERSON", "name": "Adopt", "properties": {"confidence": "0.55"}}, {"id": "person:alice", "type": "PERSON", "name": "Alice", "properties": {"source": "timeline"}}, {"id": "person:alice_concept", "type": "PERSON", "name": "Alice concept", "properties": {"confidence": "0.85"}}, {"id": "person:bob", "type": "PERSON", "name": "Bob", "properties": {"source": "timeline"}}, {"id": "person:bob_concept", "type": "PERSON", "name": "Bob concept", "properties": {"confidence": "0.85"}}, {"id": "person:business_process", "type": "PERSON", "name": "Business Process", "properties": {"confidence": "0.55"}}, {"id": "person:carol", "type": "PERSON", "name": "Carol", "properties": {"source": "timeline"}}, {"id": "person:claim", "type": "PERSON", "name": "Claim", "properties": {"confidence": "0.55"}}, {"id": "person:decision", "type": "PERSON", "name": "Decision", "properties": {"confidence": "0.55"}}, {"id": "person:decision_style", "type": "PERSON", "name": "Decision Style", "properties": {"confidence": "0.55"}}, {"id": "person:delay", "type": "PERSON", "name": "Delay", "properties": {"confidence": "0.55"}}, {"id": "person:dependency", "type": "PERSON", "name": "Dependency", "properties": {"confidence": "0.55"}}, {"id": "person:dependency_delay", "type": "PERSON", "name": "Dependency Delay", "properties": {"confidence": "0.55"}}, {"id": "person:fixed", "type": "PERSON", "name": "Fixed", "properties": {"confidence": "0.55"}}, {"id": "person:group_chat", "type": "PERSON", "name": "Group Chat", "properties": {"confidence": "0.55"}}, {"id": "person:hidden_pattern", "type": "PERSON", "name": "Hidden Pattern", "properties": {"confidence": "0.55"}}, {"id": "person:import", "type": "PERSON", "name": "Import", "properties": {"confidence": "0.55"}}, {"id": "person:incident_review", "type": "PERSON", "name": "Incident Review", "properties": {"confidence": "0.55"}}, {"id": "person:ingestion_debug", "type": "PERSON", "name": "Ingestion Debug", "properties": {"confidence": "0.55"}}, {"id": "person:keep", "type": "PERSON", "name": "Keep", "properties": {"confidence": "0.55"}}, {"id": "person:knowledge_intake", "type": "PERSON", "name": "Knowledge Intake", "properties": {"confidence": "0.55"}}, {"id": "person:legacyteam", "type": "PERSON", "name": "LegacyTeam", "properties": {"source": "timeline"}}, {"id": "person:meeting", "type": "PERSON", "name": "Meeting", "properties": {"confidence": "0.55"}}, {"id": "person:myelin", "type": "PERSON", "name": "Myelin", "properties": {"confidence": "0.55"}}, {"id": "person:new_claim", "type": "PERSON", "name": "New Claim", "properties": {"confidence": "0.55"}}, {"id": "person:old_claim", "type": "PERSON", "name": "Old Claim", "properties": {"confidence": "0.55"}}, {"id": "person:personal_notes", "type": "PERSON", "name": "Personal Notes", "properties": {"confidence": "0.55"}}, {"id": "person:private_chat", "type": "PERSON", "name": "Private Chat", "properties": {"confidence": "0.55"}}, {"id": "person:release", "type": "PERSON", "name": "Release", "properties": {"confidence": "0.55"}}, {"id": "person:repeated", "type": "PERSON", "name": "Repeated", "properties": {"confidence": "0.55"}}, {"id": "person:replace", "type": "PERSON", "name": "Replace", "properties": {"confidence": "0.55"}}, {"id": "person:retrieval_architecture", "type": "PERSON", "name": "Retrieval Architecture", "properties": {"confidence": "0.55"}}, {"id": "person:review", "type": "PERSON", "name": "Review", "properties": {"confidence": "0.55"}}, {"id": "person:scene", "type": "PERSON", "name": "Scene", "properties": {"confidence": "0.55"}}, {"id": "person:the", "type": "PERSON", "name": "The", "properties": {"confidence": "0.55"}}, {"id": "person:use", "type": "PERSON", "name": "Use", "properties": {"confidence": "0.55"}}, {"id": "person:vector_search_alice", "type": "PERSON", "name": "Vector Search Alice", "properties": {"confidence": "0.55"}}, {"id": "person:we", "type": "PERSON", "name": "We", "properties": {"confidence": "0.55"}}, {"id": "person:when", "type": "PERSON", "name": "When", "properties": {"confidence": "0.55"}}], "edges": [{"source": "event:event:2026-04-10:4", "target": "person:legacyteam", "type": "RELATES_TO", "properties": {"source": "timeline"}}, {"source": "event:event:2026-05-28:2", "target": "person:alice", "type": "RELATES_TO", "properties": {"source": "timeline"}}, {"source": "event:event:2026-05-28:2", "target": "person:bob", "type": "RELATES_TO", "properties": {"source": "timeline"}}, {"source": "event:event:2026-05-29:4", "target": "person:alice", "type": "RELATES_TO", "properties": {"source": "timeline"}}, {"source": "event:event:2026-05-29:4", "target": "person:bob", "type": "RELATES_TO", "properties": {"source": "timeline"}}, {"source": "event:event:2026-06-01:2", "target": "person:bob", "type": "RELATES_TO", "properties": {"source": "timeline"}}, {"source": "event:event:2026-06-01:2", "target": "person:carol", "type": "RELATES_TO", "properties": {"source": "timeline"}}, {"source": "event:event:2026-06-02:4", "target": "person:alice", "type": "RELATES_TO", "properties": {"source": "timeline"}}, {"source": "event:event:2026-06-06:4", "target": "person:alice", "type": "RELATES_TO", "properties": {"source": "timeline"}}, {"source": "person:adopt", "target": "concept:vector_search_alice_is_expert_in_retrieval_architecture", "type": "EXPERT_IN", "properties": {"source": "rule"}}, {"source": "person:alice", "target": "concept:sqlite_fts_bob_is_expert_in_fulltext_indexing", "type": "EXPERT_IN", "properties": {"source": "rule"}}, {"source": "person:alice", "target": "concept:vector_search_alice_is_expert_in_retrieval_architecture", "type": "EXPERT_IN", "properties": {"source": "rule"}}, {"source": "person:alice_concept", "target": "concept:vector_search_alice_is_expert_in_retrieval_architecture", "type": "EXPERT_IN", "properties": {"source": "rule"}}, {"source": "person:bob", "target": "concept:sqlite_fts_bob_is_expert_in_fulltext_indexing", "type": "EXPERT_IN", "properties": {"source": "rule"}}, {"source": "person:bob", "target": "concept:vector_search_alice_is_expert_in_retrieval_architecture", "type": "EXPERT_IN", "properties": {"source": "rule"}}, {"source": "person:bob_concept", "target": "concept:sqlite_fts_bob_is_expert_in_fulltext_indexing", "type": "EXPERT_IN", "properties": {"source": "rule"}}, {"source": "person:decision", "target": "concept:vector_search_alice_is_expert_in_retrieval_architecture", "type": "EXPERT_IN", "properties": {"source": "rule"}}, {"source": "person:fixed", "target": "concept:sqlite_fts_bob_is_expert_in_fulltext_indexing", "type": "EXPERT_IN", "properties": {"source": "rule"}}, {"source": "person:group_chat", "target": "concept:sqlite_fts_bob_is_expert_in_fulltext_indexing", "type": "EXPERT_IN", "properties": {"source": "rule"}}, {"source": "person:ingestion_debug", "target": "concept:sqlite_fts_bob_is_expert_in_fulltext_indexing", "type": "EXPERT_IN", "properties": {"source": "rule"}}, {"source": "person:meeting", "target": "concept:vector_search_alice_is_expert_in_retrieval_architecture", "type": "EXPERT_IN", "properties": {"source": "rule"}}, {"source": "person:myelin", "target": "concept:vector_search_alice_is_expert_in_retrieval_architecture", "type": "EXPERT_IN", "properties": {"source": "rule"}}, {"source": "person:retrieval_architecture", "target": "concept:vector_search_alice_is_expert_in_retrieval_architecture", "type": "EXPERT_IN", "properties": {"source": "rule"}}, {"source": "person:the", "target": "concept:sqlite_fts_bob_is_expert_in_fulltext_indexing", "type": "EXPERT_IN", "properties": {"source": "rule"}}, {"source": "person:vector_search_alice", "target": "concept:vector_search_alice_is_expert_in_retrieval_architecture", "type": "EXPERT_IN", "properties": {"source": "rule"}}]}</script>
+  <script>
+    const graph = JSON.parse(document.getElementById("graph-data").textContent);
+    const svg = document.getElementById("graph");
+    const details = document.getElementById("details");
+    const width = 1100;
+    const height = 720;
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+    const colors = {
+      PERSON: "#1f7a8c",
+      CONCEPT: "#6b5b95",
+      PROJECT: "#2e7d32",
+      EVENT: "#b45f06",
+      DECISION: "#a23b72"
+    };
+    const centerX = width / 2;
+    const centerY = height / 2;
+    const radius = Math.min(width, height) * 0.36;
+    const nodes = graph.nodes.map((node, index) => {
+      const angle = (index / Math.max(1, graph.nodes.length)) * Math.PI * 2;
+      return {
+        ...node,
+        x: centerX + Math.cos(angle) * radius,
+        y: centerY + Math.sin(angle) * radius
+      };
+    });
+    const byId = new Map(nodes.map(node => [node.id, node]));
+
+    function text(value) {
+      return document.createTextNode(value == null ? "" : String(value));
+    }
+    function el(name, attrs = {}) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", name);
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+      return node;
+    }
+    function matches(item, term) {
+      if (!term) return true;
+      return JSON.stringify(item).toLowerCase().includes(term);
+    }
+    function render(term = "") {
+      svg.innerHTML = "";
+      const lower = term.toLowerCase().trim();
+      const visibleNodeIds = new Set(nodes.filter(node => matches(node, lower)).map(node => node.id));
+      const edgeLayer = el("g");
+      const nodeLayer = el("g");
+      svg.appendChild(edgeLayer);
+      svg.appendChild(nodeLayer);
+
+      for (const edge of graph.edges) {
+        const source = byId.get(edge.source);
+        const target = byId.get(edge.target);
+        if (!source || !target) continue;
+        const visible = !lower || visibleNodeIds.has(edge.source) || visibleNodeIds.has(edge.target) || matches(edge, lower);
+        const line = el("line", {
+          x1: source.x, y1: source.y, x2: target.x, y2: target.y,
+          class: visible ? "" : "hidden"
+        });
+        edgeLayer.appendChild(line);
+        const label = el("text", {
+          x: (source.x + target.x) / 2,
+          y: (source.y + target.y) / 2,
+          class: visible ? "edge-label" : "edge-label hidden"
+        });
+        label.appendChild(text(edge.type));
+        edgeLayer.appendChild(label);
+      }
+
+      for (const node of nodes) {
+        const visible = matches(node, lower);
+        const group = el("g", { class: visible ? "node" : "node hidden" });
+        const circle = el("circle", {
+          cx: node.x,
+          cy: node.y,
+          r: 16,
+          fill: colors[node.type] || "#607d8b"
+        });
+        circle.addEventListener("click", () => {
+          details.innerHTML = `<strong>${escapeHtml(node.name || node.id)}</strong><br>${escapeHtml(node.type)}<br><br><code>${escapeHtml(JSON.stringify(node.properties, null, 2))}</code>`;
+        });
+        const label = el("text", { x: node.x + 20, y: node.y + 4 });
+        label.appendChild(text(node.name || node.id));
+        group.appendChild(circle);
+        group.appendChild(label);
+        nodeLayer.appendChild(group);
+      }
+    }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));
+    }
+    document.getElementById("filter").addEventListener("input", event => render(event.target.value));
+    render();
+  </script>
+</body>
+</html>

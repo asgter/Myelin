@@ -1,29 +1,136 @@
-# 进度跟踪
+# Myelin — Progress Tracker
 
-## 当前状态
+## Current Status
 
-- **阶段**：架构设计已完成 (Critic PASS)
-- **项目**：Myelin（个人认知髓鞘）
-- **更新日期**：2026-06-07
+- **Phase:** P6 Critical Fixes and Optimizations
+- **Codebase:** P1/P2/P3 complete; P4.1-P4.4 reliability polish complete; P5 delivery polish complete; P6.1 key fixes complete
+- **Validation:** Full test suite 68 tests OK; effect validation 10/10 OK
+- **Update:** 2026-06-07
 
-## 进度日志
+## Stage Completion Status
 
-| 日期 | 事项 | 状态 |
-|------|------|------|
-| 2026-06-06 | 创建 memory-bank 目录结构 | ✅ |
-| 2026-06-07 | 完成头脑风暴：三层认知模型设计 | ✅ |
-| 2026-06-07 | 完成 project-design-doc.md | ✅ |
-| 2026-06-07 | architecture.md V2: 新增人格层/事实校验/推理链 | ✅ |
-| 2026-06-07 | Critic 审查完成 (MAJOR-02 已修, MAJOR-01 待确认) | ✅ |
+| Stage | Title | Impl | Depth | Notes |
+|-------|-------|------|-------|-------|
+| S-01 | File Ingestion + Vector Store | 100% | Full | Parser, Chunker, ChromaDB, FTS5, Pipeline working |
+| S-02 | Knowledge Graph + Timeline + Fact Verification | 100% | Full | NER rule + optional LLM refinement, Graph, FactVerifier, Timeline working |
+| S-03 | Personality + Insight + Inference | 100% | Improved | Personality rule + optional LLM profiling, Skills, Insights, evidence-backed inference working |
+| S-04 | Automation + Lifecycle | 100% | Full | Consolidation pipeline connected, scheduler run/start available |
+| S-05 | Productization | 100% | Full | Validation, docs, packaging, demo, 10/10 effects pass |
+| S-06 | P1 Core Value Fixes | 100% | Full | Consolidation, dedup, graph result text, scheduler, Ollama validation complete |
+| S-07 | P2 LLM Depth + Runtime Efficiency | 100% | Full | Anthropic provider, LLM Skills/Insights/Inference, consolidation wiring, query store reuse complete |
+| S-08 | P3 Product Extensions | 100% | Full | Data export, graph visualization, and Web UI complete |
+| S-09 | P4 Reliability Polish | 100% | Full | Import recovery, search robustness, runtime process, and Web search alignment complete |
+| S-10 | P5 Delivery Polish | 100% | Full | Documentation, Web depth, runtime unification, and release shape complete |
+| S-11 | P6 Critical Fixes and Optimizations | 100% | Full | Scheduler, auth, JSON helper, config, store, health, and consolidation fixes complete |
 
-## 下一步
+---
 
-- [ ] 审查 architecture.md，确认后进入实施
-- [ ] 生成 implementation-plan.md
-- [ ] 准备首批测试数据
+## Superpowers Analysis: Design Review
 
-## 阻塞与风险
+### 1. P1 Implementation Gaps
 
-| 类型 | 描述 | 影响 | 处理措施 |
-|------|------|------|---------|
-| Shell | Git Bash heredoc 中文问题 | 文件写入 | 手动复制 |
+| # | Gap | Location | Severity | Impact |
+|---|-----|----------|----------|--------|
+| G-01 | ConsolidationEngine.consolidate() returns empty report | consolidation.py | FIXED | Consolidation now wires NER/Timeline/Graph/FactVerifier/Insight/Skills/Persona |
+| G-02 | InferenceChainEngine.build() generates trivial conclusions | inference.py | FIXED | LLM-driven async inference chain added with evidence-grounded JSON parsing and rule fallback |
+| G-03 | Nightly scheduler built but never started | __main__.py | FIXED | CLI `consolidate run/start` added |
+| G-04 | No dedup on re-import | pipeline.py | FIXED | Content-hash chunk IDs prevent duplicate chunks |
+| G-05 | Graph search returns node IDs as text | search.py | FIXED | Graph search now returns readable node names/types/properties |
+| G-06 | VectorStore created per query call | __main__.py | FIXED | CLI caches VectorStore/FTSStore instances per db path inside process |
+
+### 2. Design Depth Issues (Regex vs LLM Gap)
+
+Several modules implement LLM-based interfaces but use pure regex:
+
+| Module | Architecture Spec | Actual Implementation |
+|--------|-----------------|----------------------|
+| NERPipeline | Rule + LLM refinement | Rule extraction plus optional LLM JSON refinement with fallback |
+| PersonalityBuilder | LLM-driven analysis | Rule scoring plus optional LLM JSON profiling with fallback |
+| SkillExtractor | LLM skill distillation | Optional LLM JSON distillation plus regex fallback |
+| InsightEngine | LLM pattern discovery | Optional LLM JSON insight discovery plus rule fallback |
+| InferenceChain | LLM reasoning builder | Optional LLM JSON reasoning chain plus template fallback |
+
+### 3. Technical Debt
+
+- **Async/sync mismatch:** API is async, CLI uses asyncio.run() per call
+- **Test gaps:** P1 consolidation/error recovery tests added; inference depth remains P2
+- **Ollama validated:** real bge-m3 end-to-end validation passed
+- **No data export:** No way to export graph or search results
+- **Batch error recovery:** Single file failure may abort entire import
+
+### 4. Recommended Enhancements
+
+| Enhancement | Priority |
+|-------------|----------|
+| Wire LLM to NER pipeline | P1 |
+| LLM-based personality profiling | P1 |
+| Real consolidation pipeline | P1 |
+| Content hash dedup on import | P1 |
+| Fix graph search result text | P1 |
+| Start consolidation scheduler from CLI | P1 |
+| Ollama end-to-end integration test | P1 |
+| LLM-driven inference chain (real reasoning) | Complete |
+| Knowledge graph visualization | P2 |
+| Data export | P2 |
+| Deployable Web UI (Streamlit) | P3 |
+
+### 5. Architecture vs Reality
+
+Overall alignment is good. Key deviations:
+- Async IO throughout (spec) vs sync CLI with asyncio.run() wrappers (actual)
+- LLM-driven modules are now optional provider-backed with deterministic rule fallback
+- Multi-step inference can now be generated by configured LLM and remains evidence-linked
+
+---
+
+## Progress Log
+
+| Date | Item | Status |
+|------|------|--------|
+| 2026-06-06 | memory-bank created | Complete |
+| 2026-06-07 | 3-layer cognitive model design | Complete |
+| 2026-06-07 | project-design-doc.md | Complete |
+| 2026-06-07 | architecture.md V2 | Complete |
+| 2026-06-07 | S-01 to S-05 implementation | Complete |
+| 2026-06-07 | Tests + Effect validation 10/10 | Complete |
+| 2026-06-07 | Post-implementation design review | Complete |
+| 2026-06-07 | Stage 6 P1 Core Value Fixes plan | Complete |
+| 2026-06-07 | P1.1 Real Consolidation Pipeline | Complete - NER/Timeline/Graph/FactVerifier/Insight/Skills/Persona wired; validation data produces non-zero consolidation report; 26 tests OK |
+| 2026-06-07 | P1.2 LLM Refinement for NER and Personality | Complete - optional LLM JSON refinement added with deterministic fallback; 29 tests OK |
+| 2026-06-07 | P1.3 Dedup + Graph Search Result Fix | Complete - content hash dedup prevents re-import duplicates; graph search returns readable node text; 31 tests OK |
+| 2026-06-07 | P1.4 Start Consolidation Scheduler | Complete - CLI consolidate run/start added; scheduler starts/stops in tests; 33 tests OK |
+| 2026-06-07 | P1.5 Ollama End-to-End Integration Gate | Complete - PASS/SKIP/FAIL semantics added; fake and real Ollama validation passed; 34 tests OK |
+| 2026-06-07 | P2.1 Anthropic-Compatible LLM Provider | Complete - env-only Anthropic/DeepSeek-compatible provider registered; mocked response parsing verified; Stage1 tests OK |
+| 2026-06-07 | P2.2 LLM-Driven Skill, Insight, and Inference | Complete - Skills/Insights/Inference now support LLM JSON paths with deterministic fallback; Stage3 tests OK |
+| 2026-06-07 | P2.3 Config-Driven LLM Wiring in Consolidation | Complete - configured/fake LLM provider now reaches NER, Skills, Personality, and Insights inside consolidation; Stage4 tests OK |
+| 2026-06-07 | P2.4 Query Store Reuse | Complete - CLI caches VectorStore/FTSStore instances by path; Stage4 cache reuse test OK |
+| 2026-06-07 | P2 Final Validation | Complete - 41 unit/integration tests OK; effect validation 10/10 OK; real Ollama bge-m3 validation OK |
+| 2026-06-07 | P3.1 Data Export | Complete - graph and query result JSON export added; Stage4/CLI tests OK |
+| 2026-06-07 | P3.1 Final Validation | Complete - 43 unit/integration tests OK; effect validation 10/10 OK; CLI export help OK |
+| 2026-06-07 | P3.2 Graph Visualization | Complete - self-contained HTML graph visualization export added; graph-html CLI command available; reports/graph_visualization.html generated |
+| 2026-06-07 | P3.2 Final Validation | Complete - 45 unit/integration tests OK; effect validation 10/10 OK; browser file URL render check blocked by safety policy, static HTML/file checks passed |
+| 2026-06-07 | P3.3 Web UI | Complete - zero-dependency local dashboard and HTTP API added; CLI web command available |
+| 2026-06-07 | P3.3 Final Validation | Complete - 48 unit/integration tests OK; effect validation 10/10 OK; controlled HTTP server check OK |
+| 2026-06-07 | P4.1 Import Recovery Hardening | Complete - directory import now records failed chunks and continues; direct single-file import remains strict; Stage1 tests OK |
+| 2026-06-07 | P4.1 Final Validation | Complete - 50 unit/integration tests OK; effect validation 10/10 OK |
+| 2026-06-07 | P4.2 Search Query Robustness | Complete - FTS5 natural-language queries are sanitized; quote/colon/parentheses/punctuation tests OK |
+| 2026-06-07 | P4.2 Final Validation | Complete - 51 unit/integration tests OK; effect validation 10/10 OK |
+| 2026-06-07 | P4.3 Runtime Process Polish | Complete - Web readiness endpoint and runtime metadata file support added; Web tests OK |
+| 2026-06-07 | P4.3 Final Validation | Complete - 52 unit/integration tests OK; effect validation 10/10 OK; runtime metadata check OK |
+| 2026-06-07 | P4.4 Web Search Alignment | Complete - Web search now uses hybrid retrieval when embeddings are available and falls back to FTS; Web tests OK |
+| 2026-06-07 | P4.4 Final Validation | Complete - 54 unit/integration tests OK; effect validation 10/10 OK |
+| 2026-06-07 | Stage 10 P5 Delivery Polish plan | Complete - Added documentation, Web depth, runtime unification, and release-shape steps |
+| 2026-06-07 | P5.1 Documentation Closeout | Complete - README now covers Python 3.10+, install, Web UI, graph-html export, runtime metadata file, consolidation, and DeepSeek/Anthropic-compatible configuration |
+| 2026-06-07 | P5.2 Web UI Depth | Complete - Web UI now includes explanation view, persona detail page, embedded graph preview, and one-click consolidation trigger |
+| 2026-06-07 | P5.2 Final Validation | Complete - 58 unit/integration tests OK; effect validation 10/10 OK |
+| 2026-06-07 | P5.3 Async and Runtime Unification | Complete - added shared runtime bridge and routed CLI, Web, scheduler, and sync ingestion wrappers through it |
+| 2026-06-07 | P5.3 Final Validation | Complete - 62 unit/integration tests OK; effect validation 10/10 OK |
+| 2026-06-07 | P5.4 Release Shape | Complete - added Windows start/check/stop scripts, runtime metadata cleanup, and release/deployment guidance |
+| 2026-06-07 | P5.4 Final Validation | Complete - 63 unit/integration tests OK; effect validation 10/10 OK |
+| 2026-06-07 | Stage 11 P6 Critical Fixes and Optimizations plan | Complete - added scheduler, security, parsing, config, store, health, and consolidation optimization step |
+| 2026-06-07 | P6.1 Critical Scheduler, Security, Parsing, and Runtime Optimizations | Complete - fixed scheduler lifecycle, removed duplicate auth header, extracted shared JSON helper, simplified Config init, optimized vector backend writes, improved health counts, and parallelized persona consolidation |
+| 2026-06-07 | P6.1 Final Validation | Complete - 68 unit/integration tests OK; effect validation 10/10 OK |
+
+## Known Issues
+
+P1, P2, P3, P4, P5, and P6.1 are complete.
